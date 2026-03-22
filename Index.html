@@ -1,0 +1,129 @@
+sms-notification-website
+│
+├── index.html
+├── style.css
+├── script.js
+├── server.js
+└── package.json
+<!DOCTYPE html>
+<html>
+<head>
+<title>SMS Notification</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Send SMS Notification</h2>
+
+<input type="text" id="number" placeholder="Enter phone number">
+
+<textarea id="message" placeholder="Write your message"></textarea>
+
+<button onclick="sendSMS()">Send SMS</button>
+
+<p id="status"></p>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+body{
+font-family: Arial;
+background:#f2f2f2;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+width:300px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#45a049;
+}
+async function sendSMS(){
+
+let number = document.getElementById("number").value;
+let message = document.getElementById("message").value;
+
+let res = await fetch("/send",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+number:number,
+message:message
+})
+});
+
+let data = await res.json();
+
+document.getElementById("status").innerText = data.status;
+
+}
+const express = require("express");
+const bodyParser = require("body-parser");
+
+const app = express();
+
+app.use(bodyParser.json());
+app.use(express.static(__dirname));
+
+app.post("/send",(req,res)=>{
+
+let number = req.body.number;
+let message = req.body.message;
+
+console.log("Send SMS to:",number);
+console.log("Message:",message);
+
+/* এখানে SMS API ব্যবহার করতে হবে */
+
+res.json({
+status:"SMS request received"
+});
+
+});
+
+app.listen(3000,()=>{
+console.log("Server running on port 3000");
+});
+{
+"name":"sms-notification",
+"version":"1.0.0",
+"main":"server.js",
+"dependencies":{
+"express":"^4.18.2",
+"body-parser":"^1.20.2"
+}
+}
